@@ -107,7 +107,7 @@ export function App() {
         <button className="secondary" type="button" onClick={() => { void openPrinterSettings(); }}>Open system printer settings</button>
 
         <label className="field" htmlFor="pairingCode">Pairing code</label>
-        <input id="pairingCode" value={form.pairingCode} onChange={(event) => update('pairingCode', event.target.value)} autoComplete="off" placeholder="Enter for first pairing or to pair again" />
+        <input id="pairingCode" disabled={!formInitialized} value={form.pairingCode} onChange={(event) => update('pairingCode', event.target.value)} autoComplete="off" placeholder="Enter for first pairing or to pair again" />
         <p className="hint">The pairing code is used once and is never stored. Leave it blank after pairing to save portal and printer settings.</p>
 
         <button id="submit" type="submit" disabled={busy || !formInitialized}>{status?.paired ? 'Save settings' : 'Connect'}</button>

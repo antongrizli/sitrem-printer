@@ -72,9 +72,14 @@ describe('React settings renderer', () => {
     const user = userEvent.setup();
     const unpaired = { ...status, paired: false, state: 'not_paired' as const, message: 'Not paired', lastHeartbeatAt: null };
     const pair = vi.fn(async () => ({ connectorId: 'new-connector' }));
-    window.sitremConnector = mockApi({ getStatus: vi.fn(async () => unpaired), pair });
+    let loadStatus!: (value: ConnectorStatus) => void;
+    const initialStatus = new Promise<ConnectorStatus>((resolve) => { loadStatus = resolve; });
+    window.sitremConnector = mockApi({ getStatus: () => initialStatus, pair });
     render(<App />);
-    const code = await screen.findByLabelText('Pairing code');
+    const code = screen.getByLabelText('Pairing code');
+    expect(code).toBeDisabled();
+    await act(async () => { loadStatus(unpaired); });
+    expect(code).toBeEnabled();
     await user.type(code, 'one-time-code');
     await user.click(screen.getByRole('button', { name: 'Connect' }));
     await waitFor(() => expect(pair).toHaveBeenCalledWith(expect.objectContaining({ pairingCode: 'one-time-code', portalUrl: 'http://127.0.0.1:3000' })));
