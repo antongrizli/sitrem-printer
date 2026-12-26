@@ -103,17 +103,23 @@ describe('React settings renderer', () => {
     expect(await screen.findByText(/Test label accepted by the system spooler/)).toBeInTheDocument();
   });
   it('prints the entered stock size and rejects invalid dimensions before IPC', async () => {
+    const user = userEvent.setup();
     const testPrint = vi.fn(async () => undefined);
     window.sitremConnector = mockApi({ testPrint });
     render(<App />);
     await screen.findByDisplayValue('Reception');
-    fireEvent.change(screen.getByLabelText('Stock width (mm)'), { target: { value: '60' } });
-    fireEvent.change(screen.getByLabelText('Feed length (mm)'), { target: { value: '40' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Print 60 × 40 mm test grid' }));
+    const width = screen.getByLabelText('Stock width (mm)');
+    const height = screen.getByLabelText('Feed length (mm)');
+    await user.clear(width);
+    await user.type(width, '60');
+    await user.clear(height);
+    await user.type(height, '40');
+    await user.click(screen.getByRole('button', { name: 'Print 60 × 40 mm test grid' }));
     await waitFor(() => expect(testPrint).toHaveBeenCalledWith({ widthMm: 60, heightMm: 40 }));
     await screen.findByText(/Test label accepted/);
-    fireEvent.change(screen.getByLabelText('Stock width (mm)'), { target: { value: '10' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Print 10 × 40 mm test grid' }));
+    await user.clear(width);
+    await user.type(width, '10');
+    await user.click(screen.getByRole('button', { name: 'Print 10 × 40 mm test grid' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('widthMm must be between 25.4 and 108 mm'));
     expect(testPrint).toHaveBeenCalledOnce();
   });
