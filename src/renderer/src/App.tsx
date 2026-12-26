@@ -77,6 +77,19 @@ export function App() {
   const selectedTestPreset = selectedMedia && VRETTI_420B_STOCK_PRESETS.some((preset) => preset.id === selectedMedia.formatId && preset.widthMm === selectedMedia.widthMm && preset.heightMm === selectedMedia.heightMm)
     ? selectedMedia.formatId : selectedMedia ? 'custom' : '';
   const setMedia = (formatId: string, widthMm: number, heightMm: number) => (setDirty(true), setForm((current) => ({ ...current, selectedMedia: { formatId, widthMm, heightMm, catalogVersion: 1 } })));
+  const setDimension = (field: 'widthMm' | 'heightMm', value: number) => {
+    setDirty(true);
+    setForm((current) => ({
+      ...current,
+      selectedMedia: {
+        formatId: 'custom',
+        widthMm: current.selectedMedia?.widthMm ?? 25.4,
+        heightMm: current.selectedMedia?.heightMm ?? 25,
+        [field]: value,
+        catalogVersion: 1,
+      },
+    }));
+  };
 
   return (
     <main className="wrap">
@@ -123,9 +136,9 @@ export function App() {
             <option value="custom">Custom dimensions below</option>
           </select>
           <label className="field" htmlFor="testWidth">Stock width (mm)</label>
-          <input id="testWidth" type="number" min="25.4" max="108" step="0.1" value={selectedMedia?.widthMm ?? ''} onChange={(event) => setMedia('custom', Number(event.target.value), selectedMedia?.heightMm ?? 25)} />
+          <input id="testWidth" type="number" min="25.4" max="108" step="0.1" value={selectedMedia?.widthMm ?? ''} onChange={(event) => setDimension('widthMm', Number(event.target.value))} />
           <label className="field" htmlFor="testHeight">Feed length (mm)</label>
-          <input id="testHeight" type="number" min="10" max="1778" step="0.1" value={selectedMedia?.heightMm ?? ''} onChange={(event) => setMedia('custom', selectedMedia?.widthMm ?? 25.4, Number(event.target.value))} />
+          <input id="testHeight" type="number" min="10" max="1778" step="0.1" value={selectedMedia?.heightMm ?? ''} onChange={(event) => setDimension('heightMm', Number(event.target.value))} />
           <p className="hint">Save after selecting the loaded stock. The Connector then keeps it locally and synchronizes it to a compatible Board portal.</p>
           <button className="secondary" type="button" disabled={busy || !selectedMedia} onClick={() => { void testPrint(); }}>Print {selectedMedia ? `${selectedMedia.widthMm} × ${selectedMedia.heightMm}` : ''} mm test grid</button>
         </fieldset>
